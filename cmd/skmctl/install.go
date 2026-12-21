@@ -1,10 +1,8 @@
 package main
 
 import (
-	"bufio"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -136,7 +134,7 @@ func ensureKernelIgnored(cmd *cobra.Command, variant string, noConfirm bool) {
 	fmt.Fprintf(out, "%s not ignored by pacman; a system upgrade could replace the locally signed kernel\n", strings.Join(missing, " and "))
 
 	if !noConfirm && isInteractive(cmd.InOrStdin()) {
-		answer, err := promptYesNo(cmd.InOrStdin(), out, fmt.Sprintf("Add %s to IgnorePkg in %s?", strings.Join(missing, " and "), pacman.ConfigPath))
+		answer, err := promptYesNo(cmd.InOrStdin(), out, fmt.Sprintf("Add %s to IgnorePkg in %s?", strings.Join(missing, " and "), pacman.ConfigPath), true)
 		if err != nil {
 			fmt.Fprintf(cmd.ErrOrStderr(), "warning: read confirmation: %v\n", err)
 			return
@@ -165,39 +163,4 @@ func ensureKernelIgnored(cmd *cobra.Command, variant string, noConfirm bool) {
 	}
 
 	fmt.Fprintf(out, "%s added to IgnorePkg in %s\n", strings.Join(missing, " and "), pacman.ConfigPath)
-}
-
-func isInteractive(stdin io.Reader) bool {
-	file, ok := stdin.(*os.File)
-	if !ok {
-		return false
-	}
-
-	info, err := file.Stat()
-	if err != nil {
-		return false
-	}
-
-	return info.Mode()&os.ModeCharDevice != 0
-}
-
-func promptYesNo(stdin io.Reader, stdout io.Writer, question string) (bool, error) {
-	reader := bufio.NewReader(stdin)
-	for {
-		fmt.Fprintf(stdout, "%s [Y/n] ", question)
-
-		line, err := reader.ReadString('\n')
-		if err != nil && line == "" {
-			return false, err
-		}
-
-		switch strings.ToLower(strings.TrimSpace(line)) {
-		case "", "y", "yes":
-			return true, nil
-		case "n", "no":
-			return false, nil
-		default:
-			fmt.Fprintln(stdout, "Please answer 'y' or 'n'")
-		}
-	}
 }

@@ -42,6 +42,7 @@ The project provides two binaries:
 | `skmctl update [kernel]` | Clone kernel, patch it, and prepare build directory |
 | `skmctl build [kernel]` | Build with makepkg |
 | `skmctl install [kernel]` | Install using pacman |
+| `skmctl clean` | Remove the contents of `BUILD_DIR` and `MAKEPKG_DIR` |
 
 
 ---
